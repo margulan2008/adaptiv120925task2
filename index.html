@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ауа райына қарай киім таңдау</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 450px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 28px;
+            letter-spacing: 0.5px;
+        }
+
+        .temp-display {
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: #3498db;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .slider-container {
+            margin: 30px 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #3498db, #e74c3c);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #3498db;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #3498db;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .temp-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-top: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hot {
+            background: linear-gradient(135deg, #fff5e6, #ffe6cc);
+            color: #e67e22;
+            border: 2px solid #f39c12;
+        }
+
+        .warm {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            color: #27ae60;
+            border: 2px solid #2ecc71;
+        }
+
+        .cool {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            color: #2980b9;
+            border: 2px solid #3498db;
+        }
+
+        .cold {
+            background: linear-gradient(135deg, #e8eaf6, #c5cae9);
+            color: #5e35b1;
+            border: 2px solid #7e57c2;
+        }
+
+        .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .recommendation {
+            font-size: 20px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🌡️ Ауа райына қарай киім таңдау</h2>
+        
+        <div class="temp-display">
+            <span id="tempValue">15</span>°C
+        </div>
+
+        <div class="slider-container">
+            <input type="range" id="tempSlider" min="-20" max="40" value="15" oninput="updateTemp()">
+            <div class="temp-labels">
+                <span>-20°C</span>
+                <span>0°C</span>
+                <span>20°C</span>
+                <span>40°C</span>
+            </div>
+        </div>
+        
+        <button onclick="checkClothing()">Киім түрін анықтау</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function updateTemp() {
+            const temp = document.getElementById('tempSlider').value;
+            document.getElementById('tempValue').textContent = temp;
+        }
+
+        function checkClothing() {
+            const temp = parseInt(document.getElementById('tempSlider').value);
+            const result = document.getElementById('result');
+            
+            let icon = '';
+            let message = '';
+            let className = '';
+
+            // Алгоритмдік логика
+            if (temp > 20) {
+                // Шарт 1: > 20°C
+                icon = '👕';
+                message = 'Жеңіл киім кию';
+                className = 'hot';
+            } else if (temp > 10) {
+                // Шарт 2: > 10°C
+                icon = '🧥';
+                message = 'Жеңіл күртеше кию';
+                className = 'warm';
+            } else if (temp > 0) {
+                // Шарт 3: > 0°C
+                icon = '🧥';
+                message = 'Қалың күртеше кию';
+                className = 'cool';
+            } else {
+                // Температура <= 0°C
+                icon = '🧣';
+                message = 'Суық киімдер (пальто, бас киім) кию';
+                className = 'cold';
+            }
+
+            result.style.display = 'block';
+            result.className = className;
+            result.innerHTML = `
+                <div class="icon">${icon}</div>
+                <div class="recommendation">${message}</div>
+                <div style="margin-top: 15px; font-size: 14px; opacity: 0.8;">
+                    Температура: ${temp}°C
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
